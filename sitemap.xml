@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://svfear.github.io/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
     <loc>https://svfear.github.io/administrator-htb-writeup.html</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
@@ -11,6 +15,10 @@
   <url>
     <loc>https://svfear.github.io/cowboyhacker.html</loc>
     <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://svfear.github.io/direct-extraction-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://svfear.github.io/eureka-htb-writeup.html</loc>
@@ -33,10 +41,6 @@
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://svfear.github.io/</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
     <loc>https://svfear.github.io/information-gathering-web-skill-assessment.html</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
@@ -49,16 +53,40 @@
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
+    <loc>https://svfear.github.io/markdown-image-injection-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://svfear.github.io/multi-turn-manipulation-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
     <loc>https://svfear.github.io/netprobe.html</loc>
     <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://svfear.github.io/oracle-of-whispers-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://svfear.github.io/reports.html</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
+    <loc>https://svfear.github.io/role-play-jailbreak-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
     <loc>https://svfear.github.io/smarthire-htb-writeup.html</loc>
     <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://svfear.github.io/tool-abuse-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://svfear.github.io/translation-bypass-wcap-writeup.html</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://svfear.github.io/unauthenticated-rce-to-root.html</loc>

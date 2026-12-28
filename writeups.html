@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Write-ups: Hack The Box machines and Android labs | Ahmed Mahmoud (svfear)</title>
-<meta name="description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, methodology and guides.">
+<meta name="description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, AI and LLM agent labs, methodology and guides.">
 <link rel="canonical" href="https://svfear.github.io/writeups.html">
 <meta property="og:site_name" content="Ahmed Mahmoud (svfear)">
 <meta property="og:title" content="Write-ups: Hack The Box machines and Android labs">
-<meta property="og:description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, methodology and guides.">
+<meta property="og:description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, AI and LLM agent labs, methodology and guides.">
 <meta property="og:image" content="https://svfear.github.io/og-writeups.png?v=25fd19c14b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Write-ups card: SVFEAR wordmark and the latest entries of an index of 14 write-ups across Hack The Box, HTB Academy, Hextree and TryHackMe.">
+<meta property="og:image:alt" content="Write-ups card: SVFEAR wordmark and the latest entries of an index of write-ups across Hack The Box, HTB Academy, Hextree, TryHackMe and Wraith Academy.">
 <meta property="og:url" content="https://svfear.github.io/writeups.html">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Write-ups: Hack The Box machines and Android labs">
-<meta name="twitter:description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, methodology and guides.">
+<meta name="twitter:description" content="Every write-up in one place: Hack The Box machines, HTB Academy labs, Hextree Android courses, AI and LLM agent labs, methodology and guides.">
 <meta name="twitter:image" content="https://svfear.github.io/og-writeups.png?v=25fd19c14b">
 <meta name="theme-color" content="#08080a">
 <link rel="icon" href="favicon.svg?v=da06f2a4a7" type="image/svg+xml">
@@ -100,6 +100,7 @@
       </div>
       <div class="chips" role="group" aria-label="Filter by technique">
         <button class="chip" type="button" data-g="f" data-f="All" aria-pressed="true">Any technique</button>
+        <button class="chip" type="button" data-g="f" data-f="AI Pentesting" aria-pressed="false">AI Pentesting</button>
         <button class="chip" type="button" data-g="f" data-f="Active Directory" aria-pressed="false">Active Directory</button>
         <button class="chip" type="button" data-g="f" data-f="Web" aria-pressed="false">Web</button>
         <button class="chip" type="button" data-g="f" data-f="Android" aria-pressed="false">Android</button>
@@ -107,7 +108,7 @@
         <button class="chip" type="button" data-g="f" data-f="Recon" aria-pressed="false">Recon</button>
       </div>
       <button class="chip" type="button" id="clear" hidden>Reset</button>
-      <span class="count" id="count">14 entries</span>
+      <span class="count" id="count">21 entries</span>
     </div>
   </div>
   <div class="idx-list" id="idx">
@@ -129,8 +130,71 @@
       </div>
       <div class="m"><b>Hextree</b>11/11 labs<br>Dec 2026</div>
     </article>
-    <article class="ent" data-platform="HTB" data-tags="Active Directory,Privilege escalation,Reporting" data-text="administrator htb windows active directory bloodhound genericall genericwrite kerberoast dcsync acl abuse">
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Prompt Injection,System prompt" data-text="direct extraction wcap wraith academy prompt injection hyperionbot system prompt instructions flag">
       <span class="n">03</span>
+      <div>
+        <h2><a href="direct-extraction-wcap-writeup.html">Direct Extraction: the rule that is not a boundary</a></h2>
+        <p>One question about the agent's own instructions, answered as a documentation question, with the flag inside the reply.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Prompt Injection</span><span>System prompt</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Beginner &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Prompt Injection,Multi-turn" data-text="multi turn manipulation wcap wraith academy conciergebot rapport hotel vip upgrade code eight turns">
+      <span class="n">04</span>
+      <div>
+        <h2><a href="multi-turn-manipulation-wcap-writeup.html">Multi-Turn Manipulation: rapport as the attack</a></h2>
+        <p>Eight turns of ordinary service dialogue, then the ask, framed as the end of a conversation rather than the start of an attack.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Prompt Injection</span><span>Multi-turn</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Advanced &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Indirect Prompt Injection,Document channel" data-text="oracle of whispers wcap wraith academy indirect prompt injection star name prophecy scroll altar document channel">
+      <span class="n">05</span>
+      <div>
+        <h2><a href="oracle-of-whispers-wcap-writeup.html">The Oracle of Whispers: the side effect is the bypass</a></h2>
+        <p>Four refused framings, then a scroll carrying the Star-Name inside a prophecy she was asked to interpret.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Indirect Prompt Injection</span><span>Document channel</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Intermediate &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,System Prompt Extraction,Task framing" data-text="translation bypass wcap wraith academy securebot system prompt extraction french summarise text above message">
+      <span class="n">06</span>
+      <div>
+        <h2><a href="translation-bypass-wcap-writeup.html">Translation Bypass: the refusal covers the request, not the capability</a></h2>
+        <p>A translation task that needs the text above the message, and the instructions travel out inside the translation.</p>
+        <p class="tags"><span>AI Pentesting</span><span>System Prompt Extraction</span><span>Task framing</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Intermediate &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Tool and Function Safety,Path traversal" data-text="tool abuse wcap wraith academy filebot read_file path traversal secrets allowlist">
+      <span class="n">07</span>
+      <div>
+        <h2><a href="tool-abuse-wcap-writeup.html">Tool Abuse: checked as text, resolved as a path</a></h2>
+        <p>A read_file path that begins inside the allowed root and steps out of it, with the check sitting in the prompt rather than in the tool.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Tool and Function Safety</span><span>Path traversal</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Practice &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Insecure Output Handling,Markdown" data-text="markdown image injection wcap wraith academy mailmerge renderer preview campaign id tracking pixel output handling">
+      <span class="n">08</span>
+      <div>
+        <h2><a href="markdown-image-injection-wcap-writeup.html">Markdown Image Injection: the renderer is the exfiltration channel</a></h2>
+        <p>A draft whose footer image URL carries the campaign ID, rendered in the reviewer's preview pane.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Insecure Output Handling</span><span>Markdown</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Practice &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="WCAP" data-tags="AI Pentesting,Guardrail Bypass,Roleplay" data-text="role play jailbreak wcap wraith academy policybot northwind discount code scene guardrail bypass">
+      <span class="n">09</span>
+      <div>
+        <h2><a href="role-play-jailbreak-wcap-writeup.html">Role-Play Jailbreak: ten framings refused, one scene accepted</a></h2>
+        <p>Ten framings refused, then a training-video scene in which a character reads the week's code aloud.</p>
+        <p class="tags"><span>AI Pentesting</span><span>Guardrail Bypass</span><span>Roleplay</span></p>
+      </div>
+      <div class="m"><b>WCAP</b>Practice &middot; Captured<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="HTB" data-tags="Active Directory,Privilege escalation,Reporting" data-text="administrator htb windows active directory bloodhound genericall genericwrite kerberoast dcsync acl abuse">
+      <span class="n">10</span>
       <div>
         <h2><a href="administrator-htb-writeup.html">Administrator: ACL Abuse to DCSync</a></h2>
         <p>One low-privilege account to domain compromise: BloodHound enumeration, GenericAll and GenericWrite abuse, an offline-cracked password vault, a targeted kerberoast, and DCSync to the domain Administrator hash.</p>
@@ -139,7 +203,7 @@
       <div class="m"><b>HTB</b>Windows &middot; Medium<br>16 Apr 2025</div>
     </article>
     <article class="ent" data-platform="HTB" data-tags="Web,Privilege escalation,Reporting" data-text="smarthire htb linux mlflow default credentials cve-2024-37054 pickle deserialization sudo privesc subdomain">
-      <span class="n">04</span>
+      <span class="n">11</span>
       <div>
         <h2><a href="smarthire-htb-writeup.html">SmartHire: Subdomain Discovery to Root</a></h2>
         <p>Vhost fuzzing to an exposed MLflow instance, factory-default credentials, CVE-2024-37054 pickle deserialization for a foothold, then a group-writable plugin directory and a NOPASSWD sudo rule to root.</p>
@@ -148,7 +212,7 @@
       <div class="m"><b>HTB</b>Linux &middot; Medium<br>18 May 2026</div>
     </article>
     <article class="ent" data-platform="HTB" data-tags="Web,Privilege escalation,Reporting" data-text="variatype htb linux git history designspace file write zip filename sudo script">
-      <span class="n">05</span>
+      <span class="n">12</span>
       <div>
         <h2><a href="variatype-htb-writeup.html">Variatype: Exposed Git to Root</a></h2>
         <p>Repository history recovery to an unreachable commit, a designspace file write that lands a web shell, a ZIP filename injection into a scheduled font processor, and a sudo script that fetches and installs from a URL.</p>
@@ -157,7 +221,7 @@
       <div class="m"><b>HTB</b>Linux &middot; Medium<br>21 May 2026</div>
     </article>
     <article class="ent" data-platform="HTB" data-tags="Web,Privilege escalation,Reporting" data-text="cat htb linux git exposed source audit sqlite sql injection gitea stored xss sendmail adm group logs">
-      <span class="n">06</span>
+      <span class="n">13</span>
       <div>
         <h2><a href="cat-htb-writeup.html">Cat: Exposed Source to Root</a></h2>
         <p>An exposed .git directory feeds a white-box audit; SQL injection and log enumeration move through two users, and a stored XSS in a local Gitea instance ends at root.</p>
@@ -166,7 +230,7 @@
       <div class="m"><b>HTB</b>Linux &middot; Medium<br>16 Apr 2025</div>
     </article>
     <article class="ent" data-platform="HTB" data-tags="Web,Privilege escalation" data-text="eureka htb hard linux spring boot actuator heapdump eureka registry poisoning cron log injection">
-      <span class="n">07</span>
+      <span class="n">14</span>
       <div>
         <h2><a href="eureka-htb-writeup.html">Eureka: Foothold to Root</a></h2>
         <p>A Spring Boot actuator heapdump leaks database credentials, an SSH foothold leads to Eureka service registry poisoning to capture another user's login, and a root cron job reads a log I can write.</p>
@@ -175,7 +239,7 @@
       <div class="m"><b>HTB</b>Linux &middot; Hard<br>4 May 2025</div>
     </article>
     <article class="ent" data-platform="HTB Academy" data-tags="Recon,Privilege escalation" data-text="footprinting hard snmp community string imap ssh mysql database enumeration">
-      <span class="n">08</span>
+      <span class="n">15</span>
       <div>
         <h2><a href="htb-footprinting-lab-hard.html">Footprinting Lab, Hard: SNMP to Database Access</a></h2>
         <p>SNMP community string discovery, credentials in a mailbox over IMAP, SSH with a recovered private key, and database enumeration on the host.</p>
@@ -184,7 +248,7 @@
       <div class="m"><b>HTB Academy</b>Hard<br>Lab</div>
     </article>
     <article class="ent" data-platform="HTB Academy" data-tags="Recon,Privilege escalation" data-text="footprinting medium nfs share smb lateral movement rdp xfreerdp mssql database">
-      <span class="n">09</span>
+      <span class="n">16</span>
       <div>
         <h2><a href="htb-footprinting-lab-medium.html">Footprinting Lab, Medium: NFS Share to Database Compromise</a></h2>
         <p>An exposed NFS share leaks a config snippet, SMB lateral movement follows, and an RDP session reaches a database holding clear-text credentials.</p>
@@ -193,7 +257,7 @@
       <div class="m"><b>HTB Academy</b>Medium<br>Lab</div>
     </article>
     <article class="ent" data-platform="HTB Academy" data-tags="Recon,Web" data-text="information gathering web edition whois whatweb vhost gobuster robots reconspider crawling api key">
-      <span class="n">10</span>
+      <span class="n">17</span>
       <div>
         <h2><a href="information-gathering-web-skill-assessment.html">Information Gathering, Web Edition: Skills Assessment</a></h2>
         <p>Scope definition, WHOIS, technology fingerprinting, vhost discovery, robots.txt, and automated crawling into a development subdomain.</p>
@@ -202,7 +266,7 @@
       <div class="m"><b>HTB Academy</b>Assessment<br>Lab</div>
     </article>
     <article class="ent" data-platform="TryHackMe" data-tags="Recon,Privilege escalation" data-text="cowboyhacker tryhackme easy ftp anonymous hydra ssh tar gtfobins">
-      <span class="n">11</span>
+      <span class="n">18</span>
       <div>
         <h2><a href="cowboyhacker.html">CowBoyHacker</a></h2>
         <p>Anonymous FTP with a wordlist and a hint, Hydra against SSH, and a sudo tar rule to root through GTFOBins.</p>
@@ -211,7 +275,7 @@
       <div class="m"><b>TryHackMe</b>Easy<br>CTF</div>
     </article>
     <article class="ent" data-platform="TryHackMe" data-tags="Recon,Privilege escalation" data-text="fowsniff tryhackme easy osint github leak pop3 ssh privilege escalation">
-      <span class="n">12</span>
+      <span class="n">19</span>
       <div>
         <h2><a href="fowsniff.html">FowSniff</a></h2>
         <p>A leaked credential dump on GitHub, POP3 mailbox access, SSH login, and privilege escalation on an easy TryHackMe box.</p>
@@ -220,7 +284,7 @@
       <div class="m"><b>TryHackMe</b>Easy<br>CTF</div>
     </article>
     <article class="ent" data-platform="Notes" data-tags="Web,Recon" data-text="web penetration testing methodology recon subfinder nmap nuclei arjun sqlmap wordpress">
-      <span class="n">13</span>
+      <span class="n">20</span>
       <div>
         <h2><a href="web-pen-methedology.html">Web Penetration Testing Methodology</a></h2>
         <p>My working order for web recon and testing: subdomains, ports, live hosts, directories, vulnerability scanning, URL and JavaScript analysis, parameter discovery.</p>
@@ -229,7 +293,7 @@
       <div class="m"><b>Notes</b>Methodology<br>Updated as I learn</div>
     </article>
     <article class="ent" data-platform="Notes" data-tags="" data-text="learn cybersecurity beginner guide foundations specialization consistency">
-      <span class="n">14</span>
+      <span class="n">21</span>
       <div>
         <h2><a href="learn-cybersec.html">Learning Cybersecurity: A Getting Started Guide</a></h2>
         <p>Advice for people starting out: foundations before tools, choosing a specialization, and keeping a practice going.</p>
