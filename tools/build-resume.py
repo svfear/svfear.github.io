@@ -474,6 +474,8 @@ BLOCKS = [
         [("t", "HTB Academy: CPTS and CWES learning paths completed, examinations not "
                "taken.")],
         [("t", "Hextree: Android application security training, 28 labs completed.")],
+        [("t", "WCAP-Certified AI Pentester, Harbinger Security Consulting, Dec 2026, "
+               "80 of 100.")],
         [("t", "TrazTech Associate credential, Offensive Security: TT-ASSOC-2026-0051, issued "
                "10 December 2026 ("), ("l", "verify", VERIFY), ("t", ").")],
     ]),
