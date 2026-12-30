@@ -33,6 +33,8 @@
 
     { g: 'Reports', t: 'Unauthenticated RCE to root: file upload and SUID privilege escalation (TryHackMe)', h: 'unauthenticated-rce-to-root.html', k: 'page', kw: 'report sample penetration test file upload phtml rce suid systemctl privilege escalation root lab' },
     { g: 'Reports', t: 'Unauthenticated RCE to root: report PDF, 9 pages', h: 'unauthenticated-rce-to-root-report.pdf', k: 'pdf', kw: 'report pdf download sample penetration test file upload rce privilege escalation' },
+    { g: 'Reports', t: 'Internal Linux host to root: WordPress, Jenkins and container escape (TryHackMe)', h: 'internal-linux-host.html', k: 'page', kw: 'report sample penetration test wordpress password guessing theme editor jenkins cve-2024-23897 container escape cleartext credentials privilege escalation root lab' },
+    { g: 'Reports', t: 'Internal Linux host to root: report PDF, 19 pages', h: 'internal-linux-host-report.pdf', k: 'pdf', kw: 'report pdf download sample penetration test wordpress jenkins container escape privilege escalation root' },
 
     { g: 'Elsewhere', t: 'TrazTech credential: TT-ASSOC-2026-0051 (verify)', h: 'https://associate.traztech.ca/verify/TT-ASSOC-2026-0051', k: 'verify', kw: 'traztech credential verify associate contractor' },
     { g: 'Elsewhere', t: 'Hack The Box profile', h: 'https://profile.hackthebox.com/profile/019c50c2-1b66-726c-9c02-517ea6343702', k: 'htb', kw: 'hackthebox htb profile machines rank master level' },
