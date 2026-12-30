@@ -39,6 +39,11 @@ Constraints this file exists to hold:
   - the ExploitUs line carries no count of labs: under NDA, settled 24 December
     2026. Do not put a number back on it.
   - TrazTech: never imply a completed client Work Order. He has none.
+  - the Reports entry names both published reports and links the Reports index
+    once, not the individual report pages, so the link cannot rot when a third
+    report lands.
+  - AI and LLM Security is its own project entry, pointing at the filtered
+    write-ups list, so the capability carries evidence and not just a label.
   - CPTS and CWES are learning paths completed with examinations not taken.
     Never present them as certifications.
 
@@ -120,10 +125,10 @@ SKILL_COL = 130         # fixed label column in the skills block, points
 SIDE_MM = 15
 TOP_MM = 9
 BOTTOM_MM = 9
-ENTRY_GAP = 2.6         # space above an entry line
-SECTION_BEFORE = 5.9
-BULLET_AFTER = 0.7
-SKILL_GAP = 1.6
+ENTRY_GAP = 1.9         # space above an entry line
+SECTION_BEFORE = 4.6
+BULLET_AFTER = 0.1
+SKILL_GAP = 0.7
 
 name_style = ParagraphStyle("name", fontName="SemiBold", fontSize=NAME_SIZE,
                             leading=NAME_SIZE + 2, textColor=INK)
@@ -341,6 +346,8 @@ NETPROBE_PYPI = "https://pypi.org/project/netprobe-scanner/"
 INTENT = "https://svfear.github.io/intent-attack-surface-writeup.html"
 WRITEUPS = "https://svfear.github.io/writeups.html"
 VERIFY = "https://associate.traztech.ca/verify/TT-ASSOC-2026-0051"
+WCAP_VERIFY = "https://wraith.sh/credentials/WCAP-mNU2EH82AV"
+AI_WRITEUPS = "https://svfear.github.io/writeups.html?f=AI%20Pentesting"
 
 # Headline: settled by him at 11:22 as "Offensive Security Engineer |
 # Penetration Tester", on the strength of the ExploitUs Engineer internship. It
@@ -406,16 +413,26 @@ BLOCKS = [
               "documentation behind it.")]]),
 
     ("section", "Selected Technical Projects"),
-    ("entry", [("b", "Internal Web Application Penetration Test Report"),
-               ("t", "  |  Independent lab assessment  |  "),
+    # Both published reports, one line, one link: the Reports index carries
+    # both, so the link cannot rot when a third report lands.
+    ("entry", [("b", "Penetration Test Reports"),
+               ("t", "  |  Independent lab assessments  |  "),
                ("l", "reports", REPORTS)],
-     "22 December 2026",
-     [[("t", "Self-directed assessment against an isolated lab target: enumeration, "
-              "exploitation and a nine-page report.")],
-      [("t", "Unauthenticated file upload to remote code execution, Critical, CVSS 3.1 "
-              "9.8; SUID systemctl escalation to root, High, 7.8.")],
+     "Dec 2026",
+     [[("t", "Two simulated engagements against isolated labs, published in full: "
+              "Unauthenticated RCE to Root, an unauthenticated upload to code execution, "
+              "Critical 9.8, and SUID systemctl escalation to root, High 7.8; Internal Linux "
+              "Host to Root, seven findings, Critical 9.1 and High 8.8, from a guessed "
+              "administrator password to a Jenkins container escape.")],
       [("t", "Each finding documented with evidence, impact, CWE and OWASP ASVS mapping, "
               "and a remediation roadmap ordered by what breaks the attack chain first.")]]),
+
+    ("entry", [("b", "AI and LLM Security Write-ups"),
+               ("t", "  |  Wraith Academy, 7 write-ups  |  "),
+               ("l", "write-ups", AI_WRITEUPS)],
+     "Dec 2026",
+     [[("t", "Prompt injection, instruction extraction, multi-turn manipulation, tool abuse "
+              "and indirect injection, proved on lab targets.")]]),
 
     ("entry", [("b", "NetProbe"), ("t", "  |  Asynchronous Python port scanner, "
                                           "netprobe-scanner 1.1.4 on PyPI  |  "),
@@ -475,7 +492,7 @@ BLOCKS = [
                "taken.")],
         [("t", "Hextree: Android application security training, 28 labs completed.")],
         [("t", "WCAP-Certified AI Pentester, Harbinger Security Consulting, Dec 2026, "
-               "80 of 100.")],
+               "80 of 100 ("), ("l", "verify", WCAP_VERIFY), ("t", ").")],
         [("t", "TrazTech Associate credential, Offensive Security: TT-ASSOC-2026-0051, issued "
                "10 December 2026 ("), ("l", "verify", VERIFY), ("t", ").")],
     ]),
