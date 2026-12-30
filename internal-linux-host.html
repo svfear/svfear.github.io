@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internal Linux Host to Root: WordPress, Jenkins and Container Escape | Report sample | Ahmed Mahmoud (svfear)</title>
+<meta name="description" content="Full penetration test report, not a walkthrough: a guessed admin password, a theme editor, a Jenkins container and root. Simulated engagement, isolated lab.">
+<link rel="canonical" href="https://svfear.github.io/internal-linux-host.html">
+<meta property="og:site_name" content="Ahmed Mahmoud (svfear)">
+<meta property="og:title" content="Internal Linux Host to Root: WordPress, Jenkins and Container Escape">
+<meta property="og:description" content="Full penetration test report, not a walkthrough: a guessed admin password, a theme editor, a Jenkins container and root. Simulated engagement, isolated lab.">
+<meta property="og:image" content="https://svfear.github.io/og-report-internal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Internal Linux Host to root card: SVFEAR wordmark, a simulated engagement badge, and the report's target, findings and overall risk.">
+<meta property="og:url" content="https://svfear.github.io/internal-linux-host.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Internal Linux Host to Root: WordPress, Jenkins and Container Escape">
+<meta name="twitter:description" content="Full penetration test report, not a walkthrough: a guessed admin password, a theme editor, a Jenkins container and root. Simulated engagement, isolated lab.">
+<meta name="twitter:image" content="https://svfear.github.io/og-report-internal.png">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="favicon.svg?v=da06f2a4a7" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2abd3add33">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=4ca69421d7">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3024ea28a2">
+<link rel="stylesheet" href="fonts.css?v=61d304cc16">
+<link rel="stylesheet" href="v2.css?v=1a51d7537c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2002c4ffe2">
+<link rel="stylesheet" href="nav.css?v=35bec05980">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://svfear.github.io/"},{"@type":"ListItem","position":2,"name":"Report samples","item":"https://svfear.github.io/reports.html"},{"@type":"ListItem","position":3,"name":"Internal Linux Host","item":"https://svfear.github.io/internal-linux-host.html"}]}</script>
+</head>
+<body>
+<!-- mobile nav: markup in the HTML, state by CSS, JS only for Escape and scroll lock -->
+<input type="checkbox" id="mnav-t" class="mnav-t" aria-label="Open menu">
+<div class="mbar" role="banner">
+  <a class="mbar-mark" href="index.html">SVFEAR</a>
+  <label class="mbar-btn" for="mnav-t" aria-label="Menu"><span></span><span></span><span></span></label>
+</div>
+<nav class="mnav" id="mnav" aria-label="Site menu">
+  <div class="mnav-in">
+    <p class="mnav-h">Navigate</p>
+    <a class="mnav-l" href="index.html">Home</a>
+    <a class="mnav-l" href="writeups.html">Write-ups</a>
+    <a class="mnav-l" href="reports.html">Reports</a>
+    <a class="mnav-l" href="administrator-htb-writeup.html">Administrator</a>
+    <a class="mnav-l" href="intent-attack-surface-writeup.html">Intent</a>
+    <a class="mnav-l" href="smarthire-htb-writeup.html">SmartHire</a>
+    <a class="mnav-l" href="variatype-htb-writeup.html">Variatype</a>
+    <a class="mnav-l" href="cat-htb-writeup.html">Cat</a>
+    <a class="mnav-l" href="web-pen-methedology.html">Methodology</a>
+    <a class="mnav-l" href="index.html#capabilities">Capabilities</a>
+    <a class="mnav-l" href="index.html#experience">Experience</a>
+    <a class="mnav-l" href="index.html#credentials">Credentials</a>
+    <a class="mnav-l" href="resume.pdf?v=8718a8b474">CV</a>
+    <p class="mnav-h">Elsewhere</p>
+    <a class="mnav-l mnav-x" href="https://profile.hackthebox.com/profile/019c50c2-1b66-726c-9c02-517ea6343702" target="_blank" rel="noopener noreferrer">HTB profile</a>
+    <a class="mnav-l mnav-x" href="https://github.com/svfear" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a class="mnav-l mnav-x" href="https://www.linkedin.com/in/ahmed-mahmoud-svfear4036742bb/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a class="mnav-l mnav-x" href="https://associate.traztech.ca/verify/TT-ASSOC-2026-0051" target="_blank" rel="noopener noreferrer">TrazTech credential</a>
+  </div>
+</nav>
+<!-- end mobile nav -->
+<script src="nav-menu.js?v=51972b0747" defer></script>
+<div class="pbar"></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="index.html" aria-label="Ahmed Mahmoud, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M29 5H11L4 13h19l-6 7H3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/><path d="M13 27h16l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" opacity=".65"/></svg>
+      <b>SVFEAR</b>
+    </a>
+    <nav class="bar-nav" aria-label="Primary">
+      <a href="index.html#work">Work</a>
+      <a href="writeups.html">Write-ups</a>
+      <a href="reports.html" aria-current="page">Reports</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#capabilities">Capabilities</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <button class="kbtn" type="button" data-cmdk aria-label="Open command palette"><span>Search</span><kbd>&#8984;K</kbd></button>
+    <a target="_blank" rel="noopener noreferrer" class="bar-cv" href="resume.pdf?v=8718a8b474">CV</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="art-top">
+    <p class="crumb"><a href="reports.html">Report samples</a><span>/</span>Simulated engagement</p>
+    <h1 class="art-title">Internal Linux Host to Root: WordPress, Jenkins and Container Escape</h1>
+    <p class="art-stand">A penetration test report on a single Linux host: the blog administrator password guessed in four attempts, the theme editor turned into code execution, and an internal Jenkins container running under a host user identifier, which carried a local account to root.</p>
+    <dl class="art-meta">
+      <div><dt>Document</dt><dd>Report<small>v1.0, final</small></dd></div>
+      <div><dt>Format</dt><dd>PDF, 19 pages<small>290 KB</small></dd></div>
+      <div><dt>Environment</dt><dd>Isolated lab<small>No client data</small></dd></div>
+      <div><dt>Findings</dt><dd>Seven<small><i class="sev sev-c" aria-hidden="true"></i>Critical 9.1 &middot; <i class="sev sev-h" aria-hidden="true"></i>High 8.8</small></dd></div>
+      <div><dt>Tested</dt><dd>Single session<small>Date not recorded</small></dd></div>
+      <div><dt>Author</dt><dd>Ahmed Mahmoud<small>Tester and author</small></dd></div>
+    </dl>
+    <p style="margin:1.3rem 0 0"><a class="btn pri" href="internal-linux-host-report.pdf?v=31f06e7f72" download>Download the report (PDF, 19 pages)</a></p>
+  </div>
+  <div class="art-layout">
+    <aside class="toc" aria-label="Contents of the report">
+      <p class="toc-k">In the report</p>
+      <ol>
+        <li><a href="#p3">Executive summary</a></li>
+        <li><a href="#p3">Scope and rules of engagement</a></li>
+        <li><a href="#p4">Coverage</a></li>
+        <li><a href="#p5">Methodology</a></li>
+        <li><a href="#p7">Findings</a></li>
+        <li><a href="#p17">Attack chain and remediation</a></li>
+        <li><a href="#p18">Limitations and conclusion</a></li>
+      </ol>
+    </aside>
+    <article class="art-body">
+    <section class="cs" aria-label="Environment and disclosure">
+      <p class="cs-k"><span>Simulated engagement</span><span class="cs-meta">Not a client engagement</span></p>
+      <div class="cs-list">
+        <div><dt>Tested in</dt><dd><strong>An isolated lab network.</strong> The target is the Internal room on TryHackMe, a single deliberately vulnerable Linux host assigned for the exercise. No client, production system or client data was involved at any point.</dd></div>
+        <div><dt>Run as</dt><dd>A full engagement end to end, following the same process as client work: scoping, testing, evidence, findings and remediation.</dd></div>
+        <div><dt>Published as</dt><dd>A sample of how I write a report: the structure, the evidence behind each finding, and the remediation order.</dd></div>
+      </div>
+    </section>
+    <h2>The engagement</h2>
+    <p>One Linux host on an isolated lab network, tested black-box in a single session, with the scope fixed before anything was sent: the web application on port 80, the internal services reachable from it, and whatever privilege escalation the first foothold allowed. The document states its own scope, rules of engagement and rating scale before it reaches a finding.</p>
+    <h2>What the document contains</h2>
+    <ul>
+      <li>Seven findings, each written as evidence, condition, criteria, risk and recommendation: the blog administrator password guessed in four attempts (High, 8.2), PHP execution through the theme editor (Critical, 9.1), database credentials in <code>wp-config.php</code> (Medium, 5.5), local user credentials in a world-readable file (High, 7.8), CVE-2024-23897 on Jenkins 2.250 (High, 7.5), a container process running under a host user identifier (High, 8.8), and root credentials in a plaintext note inside the container (High, 7.8).</li>
+      <li>The criteria each finding is judged against, cited by number rather than by opinion: CWE identifiers, OWASP ASVS clauses, the vendor advisory for CVE-2024-23897, OpenSSH hardening guidance and Docker's own guidance on user namespaces.</li>
+      <li>The chain in nine steps from an unauthenticated password guess to root, and a remediation roadmap ordered by what breaks that chain first.</li>
+      <li>A coverage table that records the areas tested with no finding, the tools used, and the limits of what was tested.</li>
+    </ul>
+    <p>This page introduces the report. The report itself is the deliverable.</p>
+    </article>
+  </div>
+  <section class="doc" aria-labelledby="doc-h">
+    <header class="doc-head">
+      <p class="kick">The report</p>
+      <h2 class="doc-title" id="doc-h">Read the report here</h2>
+      <p class="doc-lede">Nineteen pages, in order, rendered from the PDF. Scroll to read the whole document, or open a page on its own to zoom in. The original file stays one click away, here and at the top of this page.</p>
+      <p class="doc-act"><a class="btn pri" href="internal-linux-host-report.pdf?v=31f06e7f72" download>Download the report (PDF, 19 pages)</a></p>
+      <p class="doc-hint">Pinch to zoom, or tap a page for full size</p>
+    </header>
+    <ol class="doc-pages" role="list">
+      <li id="p1"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-01.webp?v=70462ed3aa" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-01.webp?v=70462ed3aa" width="1786" height="2526" alt="Page 1 of 19 of the report Internal Linux Host: the cover, with the title, the target, the report date and the overall risk rated critical" loading="eager" decoding="async" fetchpriority="high"></a></li>
+      <li id="p2"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-02.webp?v=b4ea0efc91" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-02.webp?v=b4ea0efc91" width="1786" height="2526" alt="Page 2 of 19 of the report Internal Linux Host: document control and the contents list for sections 1 to 11" loading="eager" decoding="async"></a></li>
+      <li id="p3"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-03.webp?v=ead9a1b3f0" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-03.webp?v=ead9a1b3f0" width="1786" height="2526" alt="Page 3 of 19 of the report Internal Linux Host: the executive summary, and scope and rules of engagement for the single assigned host" loading="lazy" decoding="async"></a></li>
+      <li id="p4"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-04.webp?v=c5d8e06876" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-04.webp?v=c5d8e06876" width="1786" height="2526" alt="Page 4 of 19 of the report Internal Linux Host: the coverage table, every area tested with its result, including the areas that produced no finding" loading="lazy" decoding="async"></a></li>
+      <li id="p5"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-05.webp?v=4fbcb3e038" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-05.webp?v=4fbcb3e038" width="1786" height="2526" alt="Page 5 of 19 of the report Internal Linux Host: the methodology, from reconnaissance and web enumeration through to privilege escalation" loading="lazy" decoding="async"></a></li>
+      <li id="p6"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-06.webp?v=a3f10c7d93" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-06.webp?v=a3f10c7d93" width="1786" height="2526" alt="Page 6 of 19 of the report Internal Linux Host: the end of the methodology, the risk rating definitions and the findings summary table" loading="lazy" decoding="async"></a></li>
+      <li id="p7"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-07.webp?v=9c51db88b6" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-07.webp?v=9c51db88b6" width="1786" height="2526" alt="Page 7 of 19 of the report Internal Linux Host: the findings summary and Finding 7.1, the REST API user disclosure and the four password attempts" loading="lazy" decoding="async"></a></li>
+      <li id="p8"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-08.webp?v=87b20cf91b" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-08.webp?v=87b20cf91b" width="1786" height="2526" alt="Page 8 of 19 of the report Internal Linux Host: Finding 7.1 criteria, risk and recommendation, and the start of Finding 7.2 on the theme editor" loading="lazy" decoding="async"></a></li>
+      <li id="p9"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-09.webp?v=2a9e8afa6a" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-09.webp?v=2a9e8afa6a" width="1786" height="2526" alt="Page 9 of 19 of the report Internal Linux Host: Finding 7.2, the payload written into a theme file, the command execution it returned and the criteria it is judged against" loading="lazy" decoding="async"></a></li>
+      <li id="p10"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-10.webp?v=b1d85d6cfc" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-10.webp?v=b1d85d6cfc" width="1786" height="2526" alt="Page 10 of 19 of the report Internal Linux Host: Finding 7.3, the database credentials read from wp-config.php" loading="lazy" decoding="async"></a></li>
+      <li id="p11"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-11.webp?v=d66d48bd06" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-11.webp?v=d66d48bd06" width="1786" height="2526" alt="Page 11 of 19 of the report Internal Linux Host: Finding 7.4, the world-readable note and the local account it gave" loading="lazy" decoding="async"></a></li>
+      <li id="p12"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-12.webp?v=8048c21410" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-12.webp?v=8048c21410" width="1786" height="2526" alt="Page 12 of 19 of the report Internal Linux Host: the end of Finding 7.4 and Finding 7.5, the Jenkins version and the CVE-2024-23897 file read" loading="lazy" decoding="async"></a></li>
+      <li id="p13"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-13.webp?v=65885dfd97" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-13.webp?v=65885dfd97" width="1786" height="2526" alt="Page 13 of 19 of the report Internal Linux Host: Finding 7.5 criteria, risk and recommendation" loading="lazy" decoding="async"></a></li>
+      <li id="p14"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-14.webp?v=42ac736834" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-14.webp?v=42ac736834" width="1786" height="2526" alt="Page 14 of 19 of the report Internal Linux Host: Finding 7.6, the container filesystem read through /proc and the administrator hash replaced" loading="lazy" decoding="async"></a></li>
+      <li id="p15"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-15.webp?v=505914f2a7" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-15.webp?v=505914f2a7" width="1786" height="2526" alt="Page 15 of 19 of the report Internal Linux Host: Finding 7.6 criteria, risk and recommendation, and the start of Finding 7.7" loading="lazy" decoding="async"></a></li>
+      <li id="p16"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-16.webp?v=0c10cff001" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-16.webp?v=0c10cff001" width="1786" height="2526" alt="Page 16 of 19 of the report Internal Linux Host: Finding 7.7, the root login over SSH and the plaintext note it came from" loading="lazy" decoding="async"></a></li>
+      <li id="p17"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-17.webp?v=909e72d783" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-17.webp?v=909e72d783" width="1786" height="2526" alt="Page 17 of 19 of the report Internal Linux Host: the attack chain in nine steps and the remediation roadmap" loading="lazy" decoding="async"></a></li>
+      <li id="p18"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-18.webp?v=f4d1b88df2" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-18.webp?v=f4d1b88df2" width="1786" height="2526" alt="Page 18 of 19 of the report Internal Linux Host: the limitations and the conclusion" loading="lazy" decoding="async"></a></li>
+      <li id="p19"><a class="doc-page" href="assets/report-pages/internal-linux-host/page-19.webp?v=f8638d73c6" target="_blank" rel="noopener"><img src="assets/report-pages/internal-linux-host/page-19.webp?v=f8638d73c6" width="1786" height="2526" alt="Page 19 of 19 of the report Internal Linux Host: Appendix A, the tools used in the test" loading="lazy" decoding="async"></a></li>
+    </ol>
+  </section>
+  <div class="art-end">
+    <a class="btn" href="reports.html">&larr; Report samples</a>
+    <span class="sp"></span>
+    <a class="btn" href="index.html#contact">Contact</a>
+  </div>
+  <footer class="foot">
+      <p class="stamp">Last updated <time datetime="2026-12-30">30 Dec 2026</time></p>
+    <span>&copy; 2026 Ahmed Mahmoud</span>
+    <a href="index.html">Home</a>
+    <a target="_blank" rel="noopener noreferrer" href="resume.pdf?v=8718a8b474">CV</a>
+    <span class="sp"><button class="kbtn" type="button" data-cmdk><kbd>&#8984;K</kbd> search</button></span>
+  </footer>
+</main>
+<button class="up" type="button" aria-label="Back to top">&#8593;</button>
+<script src="v2.js?v=d5e664f915" defer></script>
+</body>
+</html>

@@ -35,10 +35,13 @@ done
 
 # Two thumbnail widths for the index card: 320 for the desktop card, 640 for
 # the stacked narrow layout, where the cover spans the full content column.
+# pdftoppm pads the page number to the width of the page count, so the first
+# page is p-1.png only up to nine pages. Take it from the listing instead.
+first=$(ls "$tmp"/p-*.png | sort | head -1)
 for w in 320 640; do
   name="page-01-thumb.webp"
   [ "$w" = 640 ] && name="page-01-thumb-2x.webp"
-  magick "$tmp/p-1.png" -strip -filter Lanczos -resize "${w}x" \
+  magick "$first" -strip -filter Lanczos -resize "${w}x" \
     -quality 100 -define webp:lossless=true -define webp:method=6 "$out/$name"
 done
 

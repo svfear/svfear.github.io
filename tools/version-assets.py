@@ -53,6 +53,7 @@ VERSIONED_FILES = {
     "manifest.json",
     "resume.pdf",
     "unauthenticated-rce-to-root-report.pdf",
+    "internal-linux-host-report.pdf",
 }
 
 # whole directories that carry a version

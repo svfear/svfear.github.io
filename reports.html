@@ -99,7 +99,7 @@
         <button class="chip" type="button" data-g="f" data-f="Android" aria-pressed="false">Android</button>
       </div>
       <button class="chip" type="button" id="clear" hidden>Reset</button>
-      <span class="count" id="count">1 entry</span>
+      <span class="count" id="count">2 entries</span>
     </div>
   </div>
 
@@ -124,13 +124,32 @@
       </div>
     </article>
 
+    <article class="ent ent--rep" data-platform="TryHackMe" data-tags="Web,Password guessing,Remote code execution,Container escape,Privilege escalation,Reporting" data-text="internal linux host wordpress jenkins container escape cve-2024-23897 cleartext credentials root privilege escalation tryhackme isolated lab report">
+      <span class="n">02</span>
+      <a class="rep-thumb" href="internal-linux-host.html"><img src="assets/report-pages/internal-linux-host/page-01-thumb.webp?v=f4123bd978" srcset="assets/report-pages/internal-linux-host/page-01-thumb.webp?v=f4123bd978 320w, assets/report-pages/internal-linux-host/page-01-thumb-2x.webp?v=3833e5fcf7 640w" sizes="(max-width:640px) 90vw, 144px" width="320" height="453" alt="Page 1 of the report Internal Linux Host: the cover, with the title, the target and the overall risk" decoding="async"></a>
+      <div>
+        <h2><a href="internal-linux-host.html">Internal Linux Host to Root: WordPress, Jenkins and Container Escape</a></h2>
+        <p class="rep-badge">Simulated engagement &middot; isolated lab &middot; no client data</p>
+        <p>A full report on a single Linux host in a simulated engagement against an isolated lab: a blog administrator password guessed in four attempts, the theme editor turned into command execution, and an internal Jenkins container running under a host user identifier, which carried a local account to root. Seven findings rated Critical and High, each judged against a named criterion, closing with a remediation roadmap ordered by what breaks the chain first.</p>
+        <dl class="rep-meta">
+          <div><dt>Target</dt><dd>Internal Linux host</dd></div>
+          <div><dt>Engagement</dt><dd>Simulated &middot; isolated lab</dd></div>
+          <div><dt>Findings</dt><dd><b>7</b> &middot; critical 9.1, high 8.8</dd></div>
+          <div><dt>Report</dt><dd>19 pages &middot; v1.0</dd></div>
+          <div><dt>Completed</dt><dd>30 Dec 2026</dd></div>
+        </dl>
+        <p class="tags"><span>Password guessing</span><span>Theme editor RCE</span><span>Container escape</span><span>Privilege escalation</span><span>Report writing</span></p>
+        <p class="rep-act"><a href="internal-linux-host-report.pdf?v=31f06e7f72">Download the PDF</a><a href="internal-linux-host.html">How it was run</a></p>
+      </div>
+    </article>
+
   </div>
 
   <p class="empty" id="empty" hidden>No report in that discipline yet.</p>
   <p class="rep-more">More reports are in progress. Each one is listed here when the report is finished, not when the testing ends.</p>
 
   <footer class="foot">
-      <p class="stamp">Last updated <time datetime="2026-12-28">28 Dec 2026</time></p>
+      <p class="stamp">Last updated <time datetime="2026-12-30">30 Dec 2026</time></p>
     <span>&copy; 2026 Ahmed Mahmoud</span>
     <a href="index.html">Home</a>
     <a target="_blank" rel="noopener noreferrer" href="resume.pdf?v=8718a8b474">CV</a>
