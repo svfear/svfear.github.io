@@ -29,6 +29,7 @@
     { g: 'Write-ups', t: 'CowBoyHacker (TryHackMe)', h: 'cowboyhacker.html', k: 'thm', kw: 'ftp anonymous hydra ssh tar gtfobins thm easy' },
     { g: 'Write-ups', t: 'FowSniff (TryHackMe)', h: 'fowsniff.html', k: 'thm', kw: 'osint github leak pop3 ssh privesc thm easy' },
     { g: 'Write-ups', t: 'Attacktive Directory: AS-REP to DCSync (TryHackMe)', h: 'attacktive-directory-writeup.html', k: 'thm', kw: 'active directory kerberos as-rep roasting preauthentication svc-admin backup share base64 dcsync pass the hash psexec detection thm' },
+    { g: 'Write-ups', t: 'Internal: three decisions and a /proc primitive (TryHackMe)', h: 'internal-linux-writeup.html', k: 'thm', kw: 'internal thm linux wordpress jenkins docker container proc pid root uid privilege escalation detection cve-2024-23897 operator reasoning' },
     { g: 'Write-ups', t: 'Web penetration testing methodology', h: 'web-pen-methedology.html', k: 'notes', kw: 'methodology recon subfinder nuclei arjun sqlmap wordpress workflow' },
     { g: 'Write-ups', t: 'Learning cybersecurity: a getting started guide', h: 'learn-cybersec.html', k: 'notes', kw: 'beginner guide learning career start' },
 

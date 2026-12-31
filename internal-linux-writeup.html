@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Internal: three decisions and a /proc primitive | Write-up | Ahmed Mahmoud (svfear)</title>
+<meta name="description" content="Operator's account of the TryHackMe Internal box: the four-password guess, the abandoned CVE-2024-23897 path, a Jenkins container running as a host account, the /proc/&lt;pid&gt;/root primitive, and the detection each stage leaves.">
+<link rel="canonical" href="https://svfear.github.io/internal-linux-writeup.html">
+<meta property="og:site_name" content="Ahmed Mahmoud (svfear)">
+<meta property="og:title" content="Internal: three decisions and a /proc primitive">
+<meta property="og:description" content="Operator's account of the TryHackMe Internal box: the four-password guess, the abandoned CVE-2024-23897 path, a Jenkins container running as a host account, the /proc/&lt;pid&gt;/root primitive, and the detection each stage leaves.">
+<meta property="og:url" content="https://svfear.github.io/internal-linux-writeup.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Internal: three decisions and a /proc primitive">
+<meta name="twitter:description" content="Operator's account of the TryHackMe Internal box: the four-password guess, the abandoned CVE-2024-23897 path, a Jenkins container running as a host account, the /proc/&lt;pid&gt;/root primitive, and the detection each stage leaves.">
+  <meta name="theme-color" content="#0a0a0a"/>
+  <meta property="article:author" content="Ahmed Mahmoud"/>
+  <style>
+    :root {
+      --bg:#0a0a0a;
+      --panel:#111111;
+      --accent:#e74c3c;
+      --muted:#a1a1a1;
+      --text:#e8e8e8;
+      --code-bg:#0e0e0e;
+      --card-radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html, body {height:100%;}
+    body {
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#0e0e0e 80%);
+      color:var(--text);
+      padding:36px;
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .container {max-width:980px;margin:0 auto;}
+    header {
+      display:flex;
+      gap:18px;
+      align-items:center;
+      margin-bottom:22px;
+    }
+    .logo {
+      width:72px;height:72px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),#7b241c);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:22px;color:var(--bg);
+      box-shadow:0 6px 18px rgba(15,30,20,0.6);
+    }
+    h1 {margin:0;font-size:28px;}
+    .meta {color:var(--muted);margin-top:6px;font-size:14px;}
+    .card {
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));
+      border-radius:var(--card-radius);
+      padding:18px;margin-bottom:18px;
+      box-shadow:0 8px 30px rgba(4,10,6,0.45);
+      border:1px solid rgba(43,108,87,0.07);
+    }
+    nav.toc {display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+    nav.toc a {
+      color:var(--muted);text-decoration:none;
+      background:rgba(255,255,255,0.02);
+      padding:8px 10px;border-radius:10px;
+      border:1px solid rgba(255,255,255,0.02);
+      font-size:13px;
+    }
+    section h2 {font-size:18px;color:var(--accent);margin-top:6px;}
+    pre {
+      background:var(--code-bg);padding:12px;border-radius:10px;
+      overflow:auto;font-family:"Source Code Pro",ui-monospace,SFMono-Regular,Menlo,Monaco,"Roboto Mono",monospace;
+      font-size:13px;border:1px solid rgba(0,0,0,0.2);
+    }
+    code {color:var(--text);}
+    .img-wrap {margin:12px 0;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);background:#0b0b0b;padding:8px;}
+    img.screenshot {max-width:100%;height:auto;display:block;border-radius:6px;}
+    footer {margin-top:26px;color:var(--muted);font-size:13px;}
+    .tag {display:inline-block;background:rgba(231,76,60,0.12);color:var(--muted);padding:6px 8px;border-radius:8px;margin-right:8px;font-size:12px;}
+  
+.hero{position:relative;overflow:hidden;border:1px solid #2a2a2a;border-left:3px solid #e74c3c;background:radial-gradient(120% 140% at 85% 0%,rgba(231,76,60,.22),transparent 55%),linear-gradient(180deg,#121212,#0b0b0b);padding:clamp(18px,4vw,34px);margin:0 0 22px}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none}
+.hero-in{position:relative;display:flex;gap:clamp(14px,3vw,28px);align-items:center}
+.hero-ico{flex:0 0 auto;width:clamp(64px,14vw,120px);height:clamp(64px,14vw,120px);border:1px solid #7b241c;background:#0d0d0d;display:grid;place-items:center;box-shadow:0 0 28px rgba(231,76,60,.25)}
+.hero-ico{border-radius:50%;overflow:hidden;border:2px solid #7b241c}.hero .hero-ico img{width:100%!important;height:100%!important;object-fit:cover;display:block;margin:0!important;border-radius:50%;box-shadow:none!important;border:0!important}
+.hero-k{font:12px/1 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#e74c3c;margin:0 0 8px}
+.hero h1{font:700 clamp(2rem,7.5vw,3.6rem)/1 'Rajdhani',system-ui,sans-serif;letter-spacing:.02em;margin:0;color:#f0f0f0;text-transform:uppercase}
+.hero h1 span{color:#e74c3c}
+.hero-sub{color:#bbb;font-size:clamp(13px,3.2vw,15px);margin:8px 0 0}
+.hero-stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:20px}
+.stat{border:1px solid #2a2a2a;background:rgba(10,10,10,.7);padding:9px 11px}
+.stat b{display:block;white-space:nowrap;font:700 clamp(1rem,3.6vw,1.2rem)/1.1 'Rajdhani',system-ui,sans-serif;color:#f0f0f0}
+.stat i{display:block;font:normal 10.5px/1.3 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8f8f8f;margin-top:3px}
+.stat.hot b{color:#e74c3c}
+.take{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.take li{padding-left:18px;position:relative;color:#d6d6d6;font-size:14.5px;line-height:1.55}
+.take li:before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:#e74c3c}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font:11px/1 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid #3a3a3a;color:#bbb;padding:6px 8px}
+.ach{display:flex;gap:clamp(14px,3vw,24px);align-items:center;flex-wrap:wrap}
+.ach-card{flex:1 1 100%;display:block;max-width:560px}.ach-card img{width:100%;height:auto;margin:0;border:1px solid #2a2a2a;border-radius:6px;box-shadow:none;display:block}
+.ach-badge{flex:0 0 auto;width:132px;height:132px;position:relative;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 35%,rgba(231,76,60,.28),#0d0d0d 70%);border:1px solid #7b241c;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ach-badge b{display:block;font:700 1.9rem/1 'Rajdhani',system-ui,sans-serif;color:#f0f0f0}
+.ach-badge i{display:block;font:normal 10px/1.3 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#e74c3c;margin-top:4px}
+.ach-txt{flex:1 1 240px;min-width:0}
+.ach-txt h2{margin-top:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btnrow a{display:inline-block;border:1px solid #7b241c;color:#f0f0f0;text-decoration:none;padding:9px 12px;font:12px/1 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;background:rgba(231,76,60,.12)}
+.btnrow a:hover{border-color:#e74c3c}
+p code,li code{overflow-wrap:anywhere;word-break:break-word}
+pre{max-width:100%}
+.container,.card{min-width:0}
+@media(max-width:520px){.hero-in{flex-direction:column;align-items:flex-start}.ach-card{flex:1 1 100%;display:block;max-width:560px}.ach-card img{width:100%;height:auto;margin:0;border:1px solid #2a2a2a;border-radius:6px;box-shadow:none;display:block}
+.ach-badge{width:112px;height:112px}}
+.sv-graph{margin:18px 0 6px;border:1px solid #2a2a2a;border-left:3px solid #e74c3c;border-radius:10px;background:#0d0d0d;padding:18px;font-family:'Share Tech Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.sv-graph-head{display:flex;justify-content:space-between;align-items:baseline;color:#e74c3c;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.sv-graph-head .sv-brand{color:#5a5a5a;font-size:11px;letter-spacing:.2em}
+.sv-ascii{margin:0 0 14px;padding:14px 16px;background:#111;border:1px solid #222;border-radius:8px;font:12.5px/1.7 'Share Tech Mono',ui-monospace,SFMono-Regular,Menlo,monospace;color:#f0f0f0;overflow-x:auto;white-space:pre}
+.sv-ascii .e{color:#e74c3c}
+.sv-ascii .dim{color:#5a5a5a}
+.sv-legend{color:#5a5a5a;font-size:11px;letter-spacing:.06em;margin-bottom:14px}
+.sv-d{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:7px 0;border-top:1px solid #1c1c1c}
+.sv-dn{color:#e74c3c;font-size:12px;padding-top:1px}
+.sv-dt{color:#a8a8a8;font-size:12.5px;line-height:1.55}
+.sv-dt code{color:#d6d6d6;background:#161616;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.sv-stack{display:none}
+@media(max-width:560px){
+.sv-ascii{display:none}
+.sv-stack{display:block}
+}
+.sv-node{border:1px solid #2a2a2a;border-radius:8px;background:#111;padding:8px 12px;font-size:12.5px;color:#f0f0f0}
+.sv-node .dim{display:block;color:#5a5a5a;font-size:11px;margin-top:2px}
+.sv-edge{color:#e74c3c;font-size:11.5px;padding:5px 0 5px 16px}
+.sv-edge::before{content:"↓";margin-right:8px;color:#e74c3c}
+.draft-content pre.term{position:relative}
+.draft-content pre.term code .p{color:#e74c3c;font-weight:700}
+.draft-content pre.term code .c{color:#5a5a5a}
+.draft-content h3{color:#e74c3c;font:13px 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin:22px 0 8px}
+.sv-table{background:#0d0d0d;width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.sv-table th{color:#e74c3c;font:11px 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:6px 10px;border-bottom:2px solid #e74c3c}
+.sv-table td{color:#c9c9c9;padding:7px 10px;border-bottom:1px solid #222;vertical-align:top}
+.sv-table td code{color:#d6d6d6;background:#161616;padding:1px 5px;border-radius:4px;font-size:12px}
+    pre{scrollbar-width:thin;scrollbar-color:#7b241c #0d0d0d}
+    pre::-webkit-scrollbar{height:8px;width:8px}
+    pre::-webkit-scrollbar-track{background:#0d0d0d}
+    pre::-webkit-scrollbar-thumb{background:#7b241c;border-radius:4px}
+    pre::-webkit-scrollbar-thumb:hover{background:#e74c3c}
+    pre::-webkit-scrollbar-corner{background:#0d0d0d}
+  /* This page: stack the two wide tables on a phone instead of squeezing four columns into 390px. */
+@media (max-width:640px){
+  .rt table.sv-table{display:block;table-layout:auto!important;width:100%!important}
+  .rt table.sv-table thead{display:none}
+  .rt table.sv-table tbody,.rt table.sv-table tr,.rt table.sv-table td{display:block;width:auto;border:0}
+  .rt table.sv-table tr{border:1px solid #262626;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.015)}
+  .rt table.sv-table td{padding:3px 0}
+  .rt table.sv-table td:before{content:attr(data-l);display:block;font:11px/1.4 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8f8f8f;margin-bottom:2px}
+  .rt table.sv-table td code{overflow-wrap:anywhere}
+}
+</style>
+  
+  <style>
+.paste{border:2px dashed #f59e0b;background:rgba(245,158,11,.08);border-radius:10px;padding:16px 18px;margin:6px 0}
+.paste b{display:block;font:700 13px/1.2 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b;margin-bottom:6px}
+.paste span{color:#d6d6d6;font-size:14px}
+.paste-link{display:inline-block;border:2px dashed #f59e0b;color:#f59e0b;padding:9px 12px;font:12px/1 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;background:rgba(245,158,11,.08)}
+.ach-ph{flex:1 1 100%;max-width:560px;border:2px dashed #f59e0b;border-radius:6px;background:rgba(245,158,11,.06);min-height:180px;display:grid;place-items:center;text-align:center;padding:18px;color:#f59e0b;font:12px/1.6 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.notes-note{color:#8f8f8f;font-size:13px;margin:0 0 10px}
+.hero-ico .term{font:700 clamp(1.4rem,4vw,2.2rem)/1 'Share Tech Mono',ui-monospace,monospace;color:#e74c3c}
+p a,li a,td a{overflow-wrap:anywhere;word-break:break-word}
+.diagram{background:var(--code-bg);border:1px solid #2a2a2a;border-left:3px solid #e74c3c;border-radius:10px;padding:16px 18px;font:13px/1.6 'Share Tech Mono',ui-monospace,monospace;color:#d6d6d6;overflow:auto;max-width:100%}
+.diagram .dl{color:#e74c3c}
+</style>
+<!-- ===== SVFEAR REBRAND PREVIEW LAYER ===== -->
+  <link rel="icon" href="favicon.ico?v=f2922aa923" sizes="any">
+  <link rel="icon" href="favicon.svg?v=da06f2a4a7" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png?v=1b86b669a7" sizes="32x32" type="image/png">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2abd3add33">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=4ca69421d7">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3024ea28a2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2002c4ffe2">
+  <link rel="manifest" href="manifest.json?v=cdd6202bcc">
+<link rel="stylesheet" href="fonts.css?v=61d304cc16">
+<link rel="stylesheet" href="article.css?v=00cdc56597">
+<link rel="stylesheet" href="v2.css?v=1a51d7537c">
+<link rel="stylesheet" href="nav.css?v=35bec05980">
+<meta property="og:image" content="https://svfear.github.io/og-internal-writeup.png?v=f5b9144829">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Internal write-up card: SVFEAR wordmark, the title, and the target, platform, decisions, result and flags of the chain.">
+<meta name="twitter:image" content="https://svfear.github.io/og-internal-writeup.png?v=f5b9144829">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://svfear.github.io/"},{"@type":"ListItem","position":2,"name":"Write-ups","item":"https://svfear.github.io/writeups.html"},{"@type":"ListItem","position":3,"name":"Internal: three decisions and a /proc primitive","item":"https://svfear.github.io/internal-linux-writeup.html"}]}</script>
+</head>
+<body>
+<!-- mobile nav: markup in the HTML, state by CSS, JS only for Escape and scroll lock -->
+<input type="checkbox" id="mnav-t" class="mnav-t" aria-label="Open menu">
+<div class="mbar" role="banner">
+  <a class="mbar-mark" href="index.html">SVFEAR</a>
+  <label class="mbar-btn" for="mnav-t" aria-label="Menu"><span></span><span></span><span></span></label>
+</div>
+<nav class="mnav" id="mnav" aria-label="Site menu">
+  <div class="mnav-in">
+    <p class="mnav-h">Navigate</p>
+    <a class="mnav-l" href="index.html">Home</a>
+    <a class="mnav-l" href="writeups.html">Write-ups</a>
+    <a class="mnav-l" href="reports.html">Reports</a>
+    <a class="mnav-l" href="administrator-htb-writeup.html">Administrator</a>
+    <a class="mnav-l" href="intent-attack-surface-writeup.html">Intent</a>
+    <a class="mnav-l" href="smarthire-htb-writeup.html">SmartHire</a>
+    <a class="mnav-l" href="variatype-htb-writeup.html">Variatype</a>
+    <a class="mnav-l" href="cat-htb-writeup.html">Cat</a>
+    <a class="mnav-l" href="web-pen-methedology.html">Methodology</a>
+    <a class="mnav-l" href="index.html#capabilities">Capabilities</a>
+    <a class="mnav-l" href="index.html#experience">Experience</a>
+    <a class="mnav-l" href="index.html#credentials">Credentials</a>
+    <a class="mnav-l" href="resume.pdf?v=8718a8b474">CV</a>
+    <p class="mnav-h">Elsewhere</p>
+    <a class="mnav-l mnav-x" href="https://profile.hackthebox.com/profile/019c50c2-1b66-726c-9c02-517ea6343702" target="_blank" rel="noopener noreferrer">HTB profile</a>
+    <a class="mnav-l mnav-x" href="https://github.com/svfear" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a class="mnav-l mnav-x" href="https://www.linkedin.com/in/ahmed-mahmoud-svfear4036742bb/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a class="mnav-l mnav-x" href="https://associate.traztech.ca/verify/TT-ASSOC-2026-0051" target="_blank" rel="noopener noreferrer">TrazTech credential</a>
+  </div>
+</nav>
+<!-- end mobile nav -->
+<script src="nav-menu.js?v=51972b0747" defer></script>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="index.html" aria-label="Ahmed Mahmoud, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M29 5H11L4 13h19l-6 7H3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/><path d="M13 27h16l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" opacity=".65"/></svg>
+      <b>SVFEAR</b>
+    </a>
+    <nav class="bar-nav" aria-label="Primary">
+      <a href="index.html#work">Work</a>
+      <a href="writeups.html" aria-current="page">Write-ups</a>
+      <a href="reports.html">Reports</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#capabilities">Capabilities</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <button class="kbtn" type="button" data-cmdk aria-label="Open command palette"><span>Search</span><kbd>&#8984;K</kbd></button>
+    <a target="_blank" rel="noopener noreferrer" class="bar-cv" href="resume.pdf?v=8718a8b474">CV</a>
+  </div>
+</header>
+<div class="pbar"></div>
+<main class="wrap">
+  <div class="art-top">
+    <p class="crumb"><a href="writeups.html">Write-ups</a><span>/</span>TryHackMe</p>
+    <h1 class="art-title">Internal: three decisions and a /proc primitive</h1>
+    <p class="art-stand">The same host as the report, from the operator's side. Three calls decided it: a password found in four attempts, a CVE that was real and abandoned on purpose, and a Jenkins container wearing a host account's identity. What follows is the reasoning, the primitive it turned on, and what Jenkins would have recorded.</p>
+<dl class="art-meta">
+<div><dt>Platform</dt><dd>TryHackMe</dd></div>
+<div><dt>Target</dt><dd>Ubuntu host, Docker<small>WordPress and Jenkins</small></dd></div>
+<div><dt>Session</dt><dd>One session<small>Date not recorded</small></dd></div>
+<div><dt>Scope</dt><dd>Isolated lab range<small>No client system</small></dd></div>
+<div><dt>Flags</dt><dd>0 published</dd></div>
+<div><dt>Companion</dt><dd><a href="internal-linux-host.html">Report 02</a><small>Same host, client format</small></dd></div>
+</dl>
+  </div>
+  <div class="art-layout">
+    <aside class="toc" id="toc" aria-label="Contents"></aside>
+        <article class="art-body">
+<section class="card" aria-label="Key takeaways">
+  <h2>Key takeaways</h2>
+  <ul class="take">
+    <li>The box was not decided by a tool. It was decided by three judgement calls: four password attempts instead of a wordlist, a confirmed CVE abandoned because its ceiling was low, and a process listing read as a privilege boundary rather than a status check.</li>
+    <li>The CVE was real and still the wrong route. CVE-2024-23897 gave an unauthenticated file read on a Jenkins instance from 2020, capped by anonymous read being disabled. The container filesystem was already open through <code>/proc</code>, because the JVM ran as a local account. One was a bug, the other was a configuration, and the configuration was the shorter way in.</li>
+    <li><code>/proc/&lt;pid&gt;/root</code> is not a container escape. It is a filesystem view belonging to whoever owns the process. That distinction is the whole lesson, and it travels to every CI runner, sidecar and service account that shares an identifier with something interactive.</li>
+    <li>Jenkins records almost none of this by default. Authentication events sit at <code>FINE</code> in java.util.logging, HTTP requests are not logged at all without an access log, and the administrator hash change is not a Jenkins event in any form.</li>
+  </ul>
+  <div class="chips"><span>Docker</span><span>Container isolation</span><span>/proc</span><span>Jenkins</span><span>Detection</span><span>Privilege boundary</span></div>
+</section>
+<section class="cs" aria-label="Operator record">
+  <p class="cs-k"><span>Operator record</span><span class="cs-meta">TryHackMe · Linux · authorised lab</span></p>
+  <dl class="cs-list">
+    <div><dt>Overview</dt><dd>One Ubuntu host serving a WordPress blog on port 80, with a Jenkins container bound to its loopback interface. Root was reached in nine steps. This page covers the three decisions that decided the path, the <code>/proc</code> primitive that made the container readable, and the detection the Jenkins side would have produced.</dd></div>
+    <div><dt>Relationship to the report</dt><dd>The report is the deliverable: seven findings, each with evidence, criteria, risk and recommendation, nineteen pages, rendered on its own page. This is the operator's account of the same session. It does not re-derive the findings and it does not repeat the evidence.</dd></div>
+    <div><dt>Environment</dt><dd>The TryHackMe room Internal, one host at <code>10.80.189.50</code> (<code>internal.thm</code>): Ubuntu, Apache 2.4.29, OpenSSH 7.6p1, and a Jenkins 2.250 container on <code>172.17.0.2:8080</code>. Isolated lab network, single session.</dd></div>
+    <div><dt>Objective</dt><dd>Root on the host, and an accurate record of which parts of the path were judgement calls rather than procedure.</dd></div>
+    <div><dt>Decisions</dt><dd>Four hand-picked passwords over a wordlist. CVE-2024-23897 confirmed and then abandoned. The Jenkins JVM's user identifier treated as the finding, not its version.</dd></div>
+    <div><dt>Primitive</dt><dd><code>/proc/&lt;pid&gt;/root</code>, read and written as the host account that owned the container process.</dd></div>
+    <div><dt>Detection</dt><dd>Four Jenkins-side signals and three host-side ones, with what exists by default and what has to be turned on.</dd></div>
+    <div><dt>Published values</dt><dd>Credentials, the bcrypt hash and both flags are masked. They are not needed to follow the reasoning, and this page is not a set of instructions.</dd></div>
+    <div><dt>Not in scope</dt><dd>No persistence, no movement beyond the assigned host, and nothing read outside the room's own flag files.</dd></div>
+  </dl>
+</section>
+    <section id="s1" class="card">
+      <h2>1. What this page is for</h2>
+      <div class="draft-content">
+      <p>The <a href="internal-linux-host.html">report on this host</a> is written for the person who has to fix it: findings, evidence, criteria, risk, recommendation, and a remediation roadmap at the end. That shape is the point of a report, and it deliberately leaves out the thing a reader judging my work actually wants. Which route was abandoned, why, and what the alternatives cost.</p>
+      <p>So this is the other half of the same engagement. Where it names a command, the command answered a question this page is about. Where the report already proves something, this page points at the report instead of proving it twice.</p>
+      <p>Nothing here is reconstructed. The outputs are the ones the session produced, and where the record has a hole, the page says so rather than filling it.</p>
+      </div>
+    </section>
+    <section id="s2" class="card">
+      <h2>2. Decision one: four attempts instead of a wordlist</h2>
+      <div class="draft-content">
+      <p>The WordPress login was the second thing I looked at, after the REST API had already handed over the administrator username. The reflex is rockyou. I did not run it, for three reasons.</p>
+      <p>A wordlist against a login form is slow, it is loud, and here it was unnecessary. The response told the answer plainly: a successful login returns a 302 to the dashboard, a failure returns the same form with a 200. When one request can settle a question, four hand-picked candidates are a cheap experiment and ten thousand candidates are an expensive one.</p>
+      <p>So I picked four: the account name, one string that looked personal rather than generic, and two defaults that appear on every list ever written. The personal-looking one answered with a 302 on the first request.</p>
+      <p>It is worth being precise about what that decision was. It was a hypothesis about how a person chooses a password, tested for the price of four HTTP requests. It was not a shortcut around the work; it was the same work with a smaller sample, and it happened to be right. The values are masked here as they are on the other write-ups, and the report carries the finding at High.</p>
+      <p>The counterweight matters more than the win. On a host with a lockout policy, four guesses can lock an administrator out, and the same request that finds a password can deny access to the person who needs the account. A disposable lab makes the failure mode cheap. A client host does not, so the order changes there: read the lockout policy first, then decide whether guessing is available at all, then tell the owner before starting.</p>
+      </div>
+    </section>
+    <section id="s3" class="card">
+      <h2>3. Decision two: the CVE that was real and still the wrong route</h2>
+      <div class="draft-content">
+      <p>Jenkins answered with version 2.250, a build from 2020 and years out of support. That version predates the fix for CVE-2024-23897, where the CLI parser expands an <code>@</code> followed by a path before it checks permissions, so a multi-line file returns its first two lines inside a <code>Too many arguments</code> error. One request against <code>/etc/passwd</code> confirmed it.</p>
+      <p>Then the same primitive started returning less than it promised, one target at a time.</p>
+<div class="tbl-wrap rt"><table class="sv-table">
+<thead><tr>
+<th>Target</th>
+<th>What came back</th>
+<th>What it cost</th>
+</tr></thead>
+<tbody>
+<tr><td data-l="Target"><code>/etc/passwd</code></td><td data-l="What came back">the first two lines</td><td data-l="What it cost">nothing, that is the confirmation</td></tr>
+<tr><td data-l="Target"><code>config.xml</code></td><td data-l="What came back">the authorization strategy: <code>FullControlOnceLoggedIn</code> with <code>denyAnonymousReadAccess</code> true</td><td data-l="What it cost">the ceiling, in one file</td></tr>
+<tr><td data-l="Target"><code>connect-node</code></td><td data-l="What came back"><code>anonymous is missing the Overall/Read permission</code></td><td data-l="What it cost">the CLI is subject to the same strategy</td></tr>
+<tr><td data-l="Target"><code>hudson.util.Secret</code></td><td data-l="What came back">bytes rendered as <code>0x3f</code></td><td data-l="What it cost">binary secrets are destroyed by the console encoding on the way out</td></tr>
+<tr><td data-l="Target"><code>credentials.xml</code></td><td data-l="What came back">absent</td><td data-l="What it cost">nothing stored there to take</td></tr>
+<tr><td data-l="Target"><code>users/admin/config.xml</code></td><td data-l="What came back">not a path</td><td data-l="What it cost">the real directory is <code>admin_3190494404640478712</code>, and <code>users.xml</code> is the only thing that names it</td></tr>
+</tbody></table></div>
+      <p>Read that table as a budget. Every row is one line of one file, and the two rows worth having were either corrupted on the way out or not there. Working the read further meant fighting an authorization strategy that denies anonymous read, in order to reconstruct material the console encoding had already destroyed.</p>
+      <p>Meanwhile the container's root filesystem was sitting in <code>/proc</code>, under a process I already owned. That is the decision, and it is not that the CVE was fake. It is that its ceiling was lower than a route I had already seen. Abandoning a confirmed vulnerability is uncomfortable, because the confirmation feels like progress. It is not progress. It only tells you the bug exists, and says nothing about what it will pay.</p>
+      <p>What it paid for is worth keeping. The finding stands on its own in the report, at the severity of the file read itself, because an unauthenticated read on a build server is a real finding whether or not it was the way in. On a host where anonymous read was left enabled, the same bug reaches <code>credentials.xml</code> and the deployment keys behind it. That is the version of this box I would rather be called about.</p>
+      </div>
+    </section>
+    <section id="s4" class="card">
+      <h2>4. Decision three: the JVM was wearing a host account</h2>
+      <div class="draft-content">
+      <p>Before any of that, a process listing answered a question I had not asked properly. I was looking for listening services. What I got was the identity of the container.</p>
+<pre class="term"><code>
+<span class="p">$</span> ps auxww | grep -i jenkins
+root      1564  0.0  0.1 478532   3520 ?  Sl  11:43  0:00 /usr/bin/docker-proxy -proto tcp -host-ip 127.0.0.1 -host-port 8080 -container-ip 172.17.0.2 -container-port 8080
+aubrean+  1588  0.0  0.0   1148      4 ?  Ss  11:43  0:00 /sbin/tini -- /usr/local/bin/jenkins.sh
+aubrean+  1641 18.2 19.8 3067432 397916 ? Sl  11:43  0:32 java -Duser.home=/var/jenkins_home -jar /usr/share/jenkins/jenkins.war
+</code></pre>
+      <p>Two facts in three lines. The first is the way in: Jenkins is bound to <code>127.0.0.1</code> on the host and proxied into the container, so the only route is a port forward over the SSH session I already had. A note in the local account's home directory had already said where Jenkins lived.</p>
+      <p>The second fact is the one that changed the box. The Jenkins JVM runs as <code>aubrean+</code>, which is <code>aubreanna</code>, the account I was logged in as. The container stopped being a black box on another network and became a process, owned by me, on a host I could already read.</p>
+      <p>That is the moment the target stopped being a web application and became a filesystem. Everything after it is a consequence. If the process is mine, its root directory is mine, and the container's isolation turns out to be a matter of what I can see rather than what I am allowed to touch.</p>
+      </div>
+    </section>
+    <section id="s5" class="card">
+      <h2>5. The primitive: /proc/&lt;pid&gt;/root</h2>
+      <div class="draft-content">
+      <p>Every process has a root directory, and <code>/proc/&lt;pid&gt;/root</code> is a symlink to it. What makes it useful is that the link resolves inside the target process's mount namespace, so following it gives you that process's view of the filesystem rather than your own. For a container, that view is the container's root.</p>
+      <p>Reading through it is not a trick and it is not a kernel bug. It is a documented interface, and the permission check behind it is the one ptrace uses: you have to be the process's owner, meaning the same user identifier, or hold <code>CAP_SYS_PTRACE</code>. Kernel hardening can refuse it anyway, through a non-dumpable process or a <code>/proc</code> mounted with <code>hidepid</code>, so it is not universal. But the rule that decides it is ownership, not path.</p>
+      <p>Which is why the identifier collision is the finding. Namespaces change what a process can see: its own process tree, its own network, its own mounts. They do not change who it is. Without user namespace remapping, the identifier inside the container is the identifier on the host, and the kernel's file permission checks use that number. Docker's isolation is a set of views and limits, not an identity boundary. When the number matches an account that has a shell on the host, the boundary is gone, and the container's filesystem is exposed to anything that account can run.</p>
+      <p>What it exposed here:</p>
+<pre class="term"><code>
+<span class="p">$</span> ls -la /proc/1641/root/var/jenkins_home/
+-rw-r--r-- 1 aubreanna aubreanna   64 Aug  3  2020 secret.key
+drwx------ 4 aubreanna aubreanna 4096 Aug  3  2020 secrets
+
+<span class="p">$</span> ls -la /proc/1641/root/var/jenkins_home/secrets/
+-rw-r--r-- 1 aubreanna aubreanna 272 Aug  3  2020 hudson.util.Secret
+-rw-r--r-- 1 aubreanna aubreanna 256 Aug  3  2020 master.key
+-rw-r--r-- 1 aubreanna aubreanna  32 Aug  3  2020 jenkins.model.Jenkins.crumbSalt
+</code></pre>
+      <p><code>master.key</code> and <code>hudson.util.Secret</code> are the pair Jenkins uses to decrypt everything it stores. The administrator's <code>config.xml</code> sits in the same tree, writable by the same identifier. Nothing had to be cracked: the stored hash was replaced with one I knew and the JVM was restarted so it would read the file again. The report records that as Finding 7.6, at High.</p>
+      <h3>The same primitive, in general</h3>
+      <p><code>/proc/&lt;pid&gt;/root</code> is one entry in a directory full of them, and the others matter for the same reason.</p>
+      <ul>
+        <li><code>/proc/&lt;pid&gt;/environ</code> holds the environment the process was started with, which is where a large share of production credentials actually live.</li>
+        <li><code>/proc/&lt;pid&gt;/cwd</code> and <code>/proc/&lt;pid&gt;/fd</code> give the working directory and every open file, including files that have been deleted and sockets that are still connected.</li>
+        <li><code>/proc/&lt;pid&gt;/cmdline</code> gives the arguments, which is where credentials passed on a command line end up.</li>
+      </ul>
+      <p>The rule behind all of them is one sentence: a process you own is a view of everything it can reach.</p>
+      <h3>Where it shows up beyond one lab box</h3>
+      <p>Anywhere a container process runs as an identifier that also exists on the host. CI runners and build agents, sidecars, cron jobs and systemd units that share a service account, and compose files that set <code>user:</code> to a host account so that a bind mount gets the right permissions. That last one is the common case, and the convenience is the bug. The identifier is set to make a volume writable, and the same match is what opens <code>/proc</code>.</p>
+      <p>How I would check an estate for it:</p>
+<pre class="term"><code>
+<span class="p">$</span> ps -eo pid,user,comm | grep -iE 'jenkins|runner|node|java'
+<span class="p">$</span> getent passwd &lt;uid&gt;
+<span class="p">$</span> docker inspect --format '{{.Config.User}}' &lt;container&gt;
+</code></pre>
+      <p>If the identifier resolves to an account with a shell, it is a finding rather than a deployment detail. Then check whether user namespace remapping is on, and whether <code>/proc</code> is mounted with <code>hidepid=2</code>.</p>
+      <h3>What it is not</h3>
+      <p>This was not a container escape. No kernel bug was used, no namespace was broken, and nothing left the container. The process was already running under the host's identity when I found it, and reading its root is what that identity permits. Calling it an escape would make a better story and a worse lesson, because escapes are rare and identifier collisions are not.</p>
+      </div>
+    </section>
+    <section id="s6" class="card">
+      <h2>6. Detection: what Jenkins would have recorded</h2>
+      <div class="draft-content">
+      <p>Every stage of this chain touched a system that can log. Almost none of them was configured to, which is the useful part of the exercise: the gap is not the sensor, it is the switch.</p>
+<div class="tbl-wrap rt"><table class="sv-table">
+<thead><tr>
+<th>Stage</th>
+<th>What it leaves behind</th>
+<th>Where</th>
+<th>On by default</th>
+</tr></thead>
+<tbody>
+<tr><td data-l="Stage">Version probe</td><td data-l="What it leaves behind"><code>GET /login</code>. The version itself is in the response header, which the log does not keep</td><td data-l="Where">HTTP access log</td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">CVE file read</td><td data-l="What it leaves behind">a request to the CLI endpoint. The expanded <code>@path</code> is not in the request line</td><td data-l="Where">HTTP access log</td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">Administrator login</td><td data-l="What it leaves behind"><code>POST /j_acegi_security_check</code>, 302, with the account and the source</td><td data-l="Where">access log, or the security listener at <code>FINE</code></td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">Identity check</td><td data-l="What it leaves behind"><code>GET /whoAmI/api/json</code></td><td data-l="Where">HTTP access log</td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">Script console</td><td data-l="What it leaves behind"><code>POST /scriptText</code>, 200, with the user. Not the Groovy</td><td data-l="Where">access log or the Audit Trail plugin</td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">Administrator hash replaced</td><td data-l="What it leaves behind">a write to <code>users/admin_*/config.xml</code> inside <code>JENKINS_HOME</code></td><td data-l="Where">nothing in Jenkins at all</td><td data-l="On by default">no</td></tr>
+<tr><td data-l="Stage">JVM restart</td><td data-l="What it leaves behind">a kill from the host account, then a new PID and a startup banner</td><td data-l="Where">host process audit, <code>docker events</code>, the Jenkins log</td><td data-l="On by default">startup lines only</td></tr>
+</tbody></table></div>
+      <p>Jenkins logs through java.util.logging, and the default level is <code>INFO</code>. That one fact explains most of the table. The authentication events exist: the security listener fires on login and the authentication filter logs a failed attempt, both at <code>FINE</code>, so at the default level they are written nowhere. HTTP requests are not recorded at all unless the Winstone access logger is enabled, and the Audit Trail plugin is the other route: a servlet filter with a URI pattern and a destination you choose.</p>
+      <p>On this instance none of it was on. The only record of the chain inside Jenkins was the container's own stdout, which is why the table describes what each layer records rather than what I watched it record. I did not enable access logging to prove the rules, and that is the first thing I would change in a retest.</p>
+      <p>Three things make the rules harder than the table suggests.</p>
+      <p><strong>The client address is useless in this topology.</strong> Jenkins is bound to loopback and proxied by <code>docker-proxy</code>, so every request in this chain arrived from the bridge gateway address, which is the address a legitimate operator on the host would also appear from. The discriminators are the account, the endpoint and the timing, not the source.</p>
+      <p><strong>The script console does not record what it ran.</strong> The audit trail captures the request, not the body, so a <code>POST /scriptText</code> tells you that someone executed something and not what it was. If that distinction matters, the answer is the request log plus the build log plus something on the host, not a better Jenkins rule.</p>
+      <p><strong>The most important row is the one Jenkins cannot see.</strong> The hash was replaced through the filesystem, from the host, by a process Jenkins had no view of. Jenkins writes its own user configuration when a user changes a password, so a change that arrives without a matching request is the anomaly. Only file integrity monitoring on <code>JENKINS_HOME</code> can see it.</p>
+      <p>The correlation I would build first: a write under <code>users/</code> followed within minutes by a JVM start, then a successful login for that account, then a <code>POST /scriptText</code> seconds later. On a build server any one of those is noise. In that order, inside that window, it is not.</p>
+      </div>
+    </section>
+    <section id="s7" class="card">
+      <h2>7. The chain</h2>
+      <div class="draft-content">
+      <p>Compact, because the report already carries it in nine steps with the evidence for each one. Read the labels between the boxes: that is where the decisions are.</p>
+<div class="sv-graph" aria-label="Attack path graph">
+<div class="sv-graph-head"><span>Attack path</span><span class="sv-brand">SVFEAR // CHAIN</span></div>
+<pre class="sv-ascii">[10.80.189.50 internal.thm] <span class="dim">Ubuntu host, WordPress on /blog</span>
+    <span class="e">|</span>
+    <span class="e">|  REST API user list, then four login attempts</span>
+    <span class="e">v</span>
+(admin on the blog) <span class="dim">a 302 on the first candidate</span>
+    <span class="e">|</span>
+    <span class="e">|  theme editor, 404.php</span>
+    <span class="e">v</span>
+[www-data] <span class="dim">command execution on the host</span>
+    <span class="e">|</span>
+    <span class="e">|  /opt/wp-save.txt, world-readable</span>
+    <span class="e">v</span>
+(aubreanna) <span class="dim">SSH, and the user flag</span>
+    <span class="e">|</span>
+    <span class="e">|  ~/jenkins.txt, then ps auxww: the JVM runs as aubreanna</span>
+    <span class="e">v</span>
+{172.17.0.2:8080} <span class="dim">Jenkins 2.250, bound to loopback, proxied</span>
+    <span class="e">|</span>
+    <span class="e">|  decision: CVE-2024-23897 confirmed, capped, abandoned</span>
+    <span class="e">v</span>
+[/proc/1641/root] <span class="dim">the container filesystem, read as aubreanna</span>
+    <span class="e">|</span>
+    <span class="e">|  admin hash replaced, JVM killed, container restarts</span>
+    <span class="e">v</span>
+(admin on Jenkins) <span class="dim">whoAmI returns admin</span>
+    <span class="e">|</span>
+    <span class="e">|  scriptText, then /opt/note.txt</span>
+    <span class="e">v</span>
+{root credentials} <span class="dim">a plaintext note inside the container</span>
+    <span class="e">|</span>
+    <span class="e">|  SSH as root</span>
+    <span class="e">v</span>
+[root on the host] <span class="dim">end of the assessment</span></pre>
+<div class="sv-stack"><div class="sv-node">10.80.189.50 internal.thm<span class="dim">Ubuntu host, WordPress on /blog</span></div><div class="sv-edge">REST API user list, then four login attempts</div><div class="sv-node">admin on the blog<span class="dim">a 302 on the first candidate</span></div><div class="sv-edge">theme editor, 404.php</div><div class="sv-node">www-data<span class="dim">command execution on the host</span></div><div class="sv-edge">/opt/wp-save.txt, world-readable</div><div class="sv-node">aubreanna<span class="dim">SSH, and the user flag</span></div><div class="sv-edge">~/jenkins.txt, then ps auxww: the JVM runs as aubreanna</div><div class="sv-node">172.17.0.2:8080<span class="dim">Jenkins 2.250, bound to loopback, proxied</span></div><div class="sv-edge">decision: CVE-2024-23897 confirmed, capped, abandoned</div><div class="sv-node">/proc/1641/root<span class="dim">the container filesystem, read as aubreanna</span></div><div class="sv-edge">admin hash replaced, JVM killed, container restarts</div><div class="sv-node">admin on Jenkins<span class="dim">whoAmI returns admin</span></div><div class="sv-edge">scriptText, then /opt/note.txt</div><div class="sv-node">root credentials<span class="dim">a plaintext note inside the container</span></div><div class="sv-edge">SSH as root</div><div class="sv-node">root on the host<span class="dim">end of the assessment</span></div></div>
+<div class="sv-legend">[host / container] &nbsp; {credential material} &nbsp; (account)</div>
+</div>
+      </div>
+    </section>
+    <section id="s8" class="card">
+      <h2>8. What I would do differently</h2>
+      <div class="draft-content">
+      <ul>
+        <li><strong>Give the CVE a budget before opening it.</strong> I checked the process listing first, which was the right order, but I never wrote down how long the file read was worth. Ten minutes at the start would have produced the same finding and given the time back.</li>
+        <li><strong>Replace the one element, not the file.</strong> The hash was swapped with a regex over the whole <code>config.xml</code>. It worked. On a different build the same regex could quietly rewrite a second field, and a targeted replacement with the original kept is the version that cannot.</li>
+        <li><strong>Know how the service reloads before editing its configuration.</strong> I found out that Jenkins caches user configuration by watching the login fail, and the fix was killing a JVM on a host I did not own. That is a loud thing to do to a build server, and it should have been planned rather than discovered.</li>
+        <li><strong>Check the lockout policy before the fourth guess.</strong> In a disposable lab the answer does not matter. On a client host it decides whether the technique is available at all, and getting it wrong can lock out the person who hired me.</li>
+        <li><strong>Check how <code>/proc</code> is mounted.</strong> <code>hidepid</code> would have closed the route I took. One look at <code>/proc/mounts</code> would have told me whether the primitive was there before I built the rest of the chain on it.</li>
+      </ul>
+      </div>
+    </section>
+    <section id="s9" class="card">
+      <h2>9. Tools and limits</h2>
+      <div class="draft-content">
+      <p>Everything ran from Arch on my side, against one host, in one session: nmap and gobuster for the surface, curl and python3 for anything that had to be scripted, ssh for the tunnel and the second login, htpasswd for the hash, the published proof of concept for the CVE, and the Jenkins console for the last step. The report's appendix lists the same set.</p>
+      <p>The limits are worth stating rather than implying. One host, black box, no retest. No packet capture, so the timings on this page are what the shell recorded and nothing finer. The detection section describes what each layer records, not what I watched it record. Credentials, the hash and both flags are masked, and the report carries them as evidence.</p>
+      <p>One mechanic worth naming. The original notes for the reverse shell carried a placeholder where the listener address belonged. Rather than publish a command with a hole in it, this page describes the step and leaves the command to the report, which already has it.</p>
+      </div>
+    </section>
+    <section id="s10" class="card">
+      <h2>10. References</h2>
+      <div class="draft-content">
+<ul>
+  <li><a href="https://www.jenkins.io/security/advisory/2024-01-24/" target="_blank" rel="noopener noreferrer">Jenkins security advisory, 24 January 2024</a>: CVE-2024-23897, the CLI argument expansion, and the fix that removes it in 2.442, LTS 2.426.3 and LTS 2.440.1.</li>
+  <li><a href="https://man7.org/linux/man-pages/man5/proc.5.html" target="_blank" rel="noopener noreferrer">proc(5)</a>: <code>/proc/pid/root</code>, <code>cwd</code>, <code>fd</code> and <code>environ</code>, and the <code>hidepid</code> mount option.</li>
+  <li><a href="https://man7.org/linux/man-pages/man2/ptrace.2.html" target="_blank" rel="noopener noreferrer">ptrace(2)</a>: the access check that <code>/proc/pid/root</code> inherits, including the same-user-identifier requirement.</li>
+  <li><a href="https://docs.docker.com/engine/security/userns-remap/" target="_blank" rel="noopener noreferrer">Docker: user namespace remapping</a>, on why an identifier inside a container should not be an identifier on the host.</li>
+  <li><a href="https://www.jenkins.io/doc/book/system-administration/viewing-logs/" target="_blank" rel="noopener noreferrer">Jenkins: viewing logs</a>, including HTTP access logging, which is off unless it is turned on.</li>
+  <li><a href="https://plugins.jenkins.io/audit-trail/" target="_blank" rel="noopener noreferrer">Jenkins Audit Trail plugin</a>: a filter that records the request and the user, with a configurable URI pattern and destination.</li>
+</ul>
+      </div>
+    </section>
+    </article>
+  </div>
+<div class="art-end">
+    <a class="btn" href="writeups.html">&larr; Write-ups</a>
+    <a class="btn pri" href="internal-linux-host.html">The report on this host &rarr;</a>
+    <span class="sp"></span>
+    <a class="btn" href="index.html#contact">Contact</a>
+  </div>
+  <footer class="foot">
+      <p class="stamp">Last updated <time datetime="2026-12-31">31 Dec 2026</time></p>
+          <span>&copy; 2026 Ahmed Mahmoud</span>
+    <a href="index.html">Home</a>
+    <a target="_blank" rel="noopener noreferrer" href="resume.pdf?v=8718a8b474">CV</a>
+    <span class="sp"><button class="kbtn" type="button" data-cmdk><kbd>&#8984;K</kbd> search</button></span>
+  </footer>
+</main>
+<button class="up" type="button" aria-label="Back to top">&#8593;</button>
+<script src="v2.js?v=65d91554d7" defer></script>
+</body>
+</html>
