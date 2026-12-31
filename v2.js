@@ -28,6 +28,7 @@
     { g: 'Write-ups', t: 'Information Gathering, Web Edition (HTB Academy)', h: 'information-gathering-web-skill-assessment.html', k: 'academy', kw: 'whois whatweb vhost gobuster robots reconspider crawling api key recon' },
     { g: 'Write-ups', t: 'CowBoyHacker (TryHackMe)', h: 'cowboyhacker.html', k: 'thm', kw: 'ftp anonymous hydra ssh tar gtfobins thm easy' },
     { g: 'Write-ups', t: 'FowSniff (TryHackMe)', h: 'fowsniff.html', k: 'thm', kw: 'osint github leak pop3 ssh privesc thm easy' },
+    { g: 'Write-ups', t: 'Attacktive Directory: AS-REP to DCSync (TryHackMe)', h: 'attacktive-directory-writeup.html', k: 'thm', kw: 'active directory kerberos as-rep roasting preauthentication svc-admin backup share base64 dcsync pass the hash psexec detection thm' },
     { g: 'Write-ups', t: 'Web penetration testing methodology', h: 'web-pen-methedology.html', k: 'notes', kw: 'methodology recon subfinder nuclei arjun sqlmap wordpress workflow' },
     { g: 'Write-ups', t: 'Learning cybersecurity: a getting started guide', h: 'learn-cybersec.html', k: 'notes', kw: 'beginner guide learning career start' },
 

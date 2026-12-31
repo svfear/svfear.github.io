@@ -108,7 +108,7 @@
         <button class="chip" type="button" data-g="f" data-f="Recon" aria-pressed="false">Recon</button>
       </div>
       <button class="chip" type="button" id="clear" hidden>Reset</button>
-      <span class="count" id="count">21 entries</span>
+      <span class="count" id="count">22 entries</span>
     </div>
   </div>
   <div class="idx-list" id="idx">
@@ -283,8 +283,17 @@
       </div>
       <div class="m"><b>TryHackMe</b>Easy<br>CTF</div>
     </article>
-    <article class="ent" data-platform="Notes" data-tags="Web,Recon" data-text="web penetration testing methodology recon subfinder nmap nuclei arjun sqlmap wordpress">
+    <article class="ent" data-platform="TryHackMe" data-tags="Active Directory,Privilege escalation,Reporting" data-text="attacktive directory tryhackme active directory kerberos as-rep roasting pre-authentication svc-admin backup share base64 dcsync pass the hash psexec detection">
       <span class="n">20</span>
+      <div>
+        <h2><a href="attacktive-directory-writeup.html">Attacktive Directory: AS-REP to DCSync</a></h2>
+        <p>A domain controller taken from no credentials to SYSTEM through four misconfigurations: an account with pre-authentication disabled, a password in a readable backup share, replication rights on a user account, and local administrator reuse. Each stage carries its detection event and the fix that removes it.</p>
+        <p class="tags"><span>Active Directory</span><span>Kerberos</span><span>DCSync</span><span>Detection</span></p>
+      </div>
+      <div class="m"><b>TryHackMe</b>Windows &middot; AD<br>Dec 2026</div>
+    </article>
+    <article class="ent" data-platform="Notes" data-tags="Web,Recon" data-text="web penetration testing methodology recon subfinder nmap nuclei arjun sqlmap wordpress">
+      <span class="n">21</span>
       <div>
         <h2><a href="web-pen-methedology.html">Web Penetration Testing Methodology</a></h2>
         <p>My working order for web recon and testing: subdomains, ports, live hosts, directories, vulnerability scanning, URL and JavaScript analysis, parameter discovery.</p>
@@ -293,7 +302,7 @@
       <div class="m"><b>Notes</b>Methodology<br>Updated as I learn</div>
     </article>
     <article class="ent" data-platform="Notes" data-tags="" data-text="learn cybersecurity beginner guide foundations specialization consistency">
-      <span class="n">21</span>
+      <span class="n">22</span>
       <div>
         <h2><a href="learn-cybersec.html">Learning Cybersecurity: A Getting Started Guide</a></h2>
         <p>Advice for people starting out: foundations before tools, choosing a specialization, and keeping a practice going.</p>
@@ -304,7 +313,7 @@
     <div class="empty" id="empty" hidden>Nothing matches those filters. <button class="chip" type="button" onclick="var c=document.getElementById('clear');if(c)c.click()">Reset</button></div>
   </div>
   <footer class="foot">
-      <p class="stamp">Last updated <time datetime="2026-12-28">28 Dec 2026</time></p>
+      <p class="stamp">Last updated <time datetime="2026-12-31">31 Dec 2026</time></p>
     <span>&copy; 2026 Ahmed Mahmoud</span>
     <a href="index.html">Home</a>
     <a target="_blank" rel="noopener noreferrer" href="resume.pdf?v=8718a8b474">CV</a>
@@ -312,6 +321,6 @@
   </footer>
 </main>
 <button class="up" type="button" aria-label="Back to top">&#8593;</button>
-<script src="v2.js?v=6d6c2f1583" defer></script>
+<script src="v2.js?v=38a60691ec" defer></script>
 </body>
 </html>
